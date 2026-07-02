@@ -129,6 +129,8 @@ minetest.register_on_mods_loaded(function()
 		doclib.add_to_manual("techage", "EN", content)
 		local content = dofile(MP.."/manual_DE.lua")
 		doclib.add_to_manual("techage", "DE", content)
+		local content = dofile(MP.."/manual_RU.lua")
+		doclib.add_to_manual("techage", "RU", content)
 
 	elseif minetest.get_modpath("doclib") then
 
@@ -144,6 +146,10 @@ minetest.register_on_mods_loaded(function()
 		doclib.create_manual("minecart", "DE", settings)
 		local content = dofile(MP.."/manual_DE.lua")
 		doclib.add_to_manual("minecart", "DE", content)
+
+		doclib.create_manual("minecart", "RU", settings)
+		local content = dofile(MP.."/manual_RU.lua")
+		doclib.add_to_manual("minecart", "RU", content)
 
 	end
 end)
