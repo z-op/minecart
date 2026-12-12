@@ -91,6 +91,105 @@ minecart.register_inventory({"default:furnace", "default:furnace_active"}, {
 })
 
 ------------------------------------------------------------------------------
+-- connected_chests
+------------------------------------------------------------------------------
+
+local ConnectedChestOffset = {
+	[0] = {x = -1, z = 0},
+	[1] = {x = 0, z = 1},
+	[2] = {x = 1, z = 0},
+	[3] = {x = 0, z = -1},
+}
+
+local function connected_chest_inventory(pos)
+	local node = minetest.get_node(pos)
+	if node.name:find("_connected_right", 1, true) then
+		local offset = ConnectedChestOffset[node.param2]
+		if not offset then
+			return nil
+		end
+		local left_pos = {x = pos.x + offset.x, y = pos.y, z = pos.z + offset.z}
+		local left_node = minetest.get_node(left_pos)
+		if not left_node.name:find("_connected_left", 1, true)
+				or left_node.param2 ~= node.param2 then
+			return nil
+		end
+		return minetest.get_inventory({type = "node", pos = left_pos}), left_pos
+	end
+	return minetest.get_inventory({type = "node", pos = pos}), pos
+end
+
+local function connected_chest_put_item(pos, stack, player_name)
+	local inv = connected_chest_inventory(pos)
+	if not inv then
+		return stack
+	end
+	return inv:add_item("main", stack)
+end
+
+local function connected_chest_take_item(pos, num, player_name)
+	local inv = connected_chest_inventory(pos)
+	if not inv then
+		return nil
+	end
+	return minecart.inv_take_items(inv, "main", num)
+end
+
+local function connected_chest_untake_item(pos, stack)
+	local inv = connected_chest_inventory(pos)
+	if not inv then
+		return stack
+	end
+	return inv:add_item("main", stack)
+end
+
+local function connected_chest_locked_put_item(pos, stack, player_name)
+	local inv, inv_pos = connected_chest_inventory(pos)
+	if not inv or M(inv_pos):get_string("owner") ~= player_name then
+		return stack
+	end
+	return inv:add_item("main", stack)
+end
+
+local function connected_chest_locked_take_item(pos, num, player_name)
+	local inv, inv_pos = connected_chest_inventory(pos)
+	if not inv or M(inv_pos):get_string("owner") ~= player_name then
+		return nil
+	end
+	return minecart.inv_take_items(inv, "main", num)
+end
+
+minecart.register_inventory({
+	"default:chest_connected_left",
+	"default:chest_connected_right",
+	"default:chest_connected_left_open",
+	"default:chest_connected_right_open",
+}, {
+	put = {
+		put_item = connected_chest_put_item,
+	},
+	take = {
+		take_item = connected_chest_take_item,
+		untake_item = connected_chest_untake_item,
+	},
+})
+
+minecart.register_inventory({
+	"default:chest_locked_connected_left",
+	"default:chest_locked_connected_right",
+	"default:chest_locked_connected_left_open",
+	"default:chest_locked_connected_right_open",
+}, {
+	put = {
+		put_item = connected_chest_locked_put_item,
+	},
+	take = {
+		take_item = connected_chest_locked_take_item,
+		untake_item = connected_chest_untake_item,
+	},
+})
+
+------------------------------------------------------------------------------
 -- digtron
 ------------------------------------------------------------------------------
 
